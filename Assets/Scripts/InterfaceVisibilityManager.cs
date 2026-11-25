@@ -8,6 +8,8 @@ public class InterfaceVisibilityManager : MonoBehaviour
 
     [SerializeField]
     private Camera targetCamera;
+    [SerializeField]
+    private LayerMask occlusionMask = ~0;
 
     private struct TrackedEntry
     {
@@ -33,8 +35,9 @@ public class InterfaceVisibilityManager : MonoBehaviour
                 return;
             }
 
-            entries.Add(new TrackedEntry { Target = target, WasInView = false });
         }
+
+        entries.Add(new TrackedEntry { Target = target, WasInView = false });
     }
 
     public void Unregister(IViewTrackable target)
@@ -59,16 +62,17 @@ public class InterfaceVisibilityManager : MonoBehaviour
         }
         Instance = this;
     }
-    private void Update()
+    private void LateUpdate()
     {
-        if (entries.Count == 0)
+        if (entries.Count == 0 || targetCamera == null)
         {
             return;
         }
 
         GeometryUtility.CalculateFrustumPlanes(targetCamera, frustumPlanes);
+        Vector3 camPos = targetCamera.transform.position;
 
-        for (int i = 0; i < entries.Count; i++)
+        for (int i = entries.Count - 1; i >= 0; i--)
         {
             TrackedEntry entry = entries[i];
 
@@ -78,7 +82,11 @@ public class InterfaceVisibilityManager : MonoBehaviour
                 continue;
             }
 
-            bool isInView = GeometryUtility.TestPlanesAABB(frustumPlanes, entry.Target.ViewBounds);
+            Bounds bounds = entry.Target.ViewBounds;
+
+            // Check frustum planes and occluding objects
+            bool isInView = GeometryUtility.TestPlanesAABB(frustumPlanes, bounds) &&
+                !Physics.Linecast(camPos, bounds.center, occlusionMask, QueryTriggerInteraction.Ignore);
 
             // Either moved into or out of view
             if (isInView != entry.WasInView)

@@ -8,5 +8,7 @@ namespace Swimotter.Seer.Global
     {
         [SerializeField]
         private GameSettingsData defaults = new();
+
+        public GameSettingsData Defaults => defaults;
     }
 }

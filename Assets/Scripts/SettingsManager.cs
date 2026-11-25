@@ -40,7 +40,7 @@ namespace Swimotter.Seer.Global
             }
             else
             {
-                GlobalSettings = defaultSettingsAsset.defaults.Clone();
+                GlobalSettings = defaultSettingsAsset.Defaults.Clone();
                 SaveGlobalSettings();
             }
         }
