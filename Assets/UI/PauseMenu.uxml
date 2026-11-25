@@ -1,0 +1,27 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Template name="SettingsPanel" src="project://database/Assets/UI/SettingsPanel.uxml?fileID=9197481963319205126&amp;guid=ebae81a012865f6418007cf487830b28&amp;type=3#SettingsPanel"/>
+    <Style src="project://database/Assets/UI/SeerMenu.uss?fileID=7433441132597879392&amp;guid=62ece53b69cf67f498ff7ea511f0b84b&amp;type=3#SeerMenu"/>
+    <ui:VisualElement name="menu-root" class="menu-root">
+        <ui:VisualElement name="main-panel" class="panel">
+            <ui:VisualElement class="panel-eye"/>
+            <ui:Label text="The Seer&apos;s Eyes" class="panel-title"/>
+            <ui:VisualElement name="hearts" class="hearts">
+                <ui:VisualElement class="heart"/>
+                <ui:VisualElement class="heart"/>
+                <ui:VisualElement class="heart"/>
+                <ui:VisualElement class="heart empty"/>
+            </ui:VisualElement>
+            <ui:Label name="health-label" text="Health 3 / 4" class="subtle"/>
+            <ui:Button name="resume-button" text="Resume" class="menu-button primary"/>
+            <ui:VisualElement class="row">
+                <ui:Button name="save-button" text="Save" class="menu-button half"/>
+                <ui:Button name="load-button" text="Load" class="menu-button half"/>
+            </ui:VisualElement>
+            <ui:Button name="settings-button" text="Settings" class="menu-button"/>
+            <ui:Button name="quit-button" text="Quit" class="menu-button"/>
+            <ui:VisualElement class="divider"/>
+            <ui:Label text="Lower your wrist to close" class="hint"/>
+        </ui:VisualElement>
+        <ui:Instance template="SettingsPanel" name="settings-instance" class="settings-instance" style="display: none;"/>
+    </ui:VisualElement>
+</ui:UXML>

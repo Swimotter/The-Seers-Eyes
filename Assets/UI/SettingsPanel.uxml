@@ -1,0 +1,57 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/SeerMenu.uss?fileID=7433441132597879392&amp;guid=62ece53b69cf67f498ff7ea511f0b84b&amp;type=3#SeerMenu"/>
+    <ui:VisualElement name="settings-panel" class="panel">
+        <ui:VisualElement class="panel-eye"/>
+        <ui:Label text="Settings" class="panel-title"/>
+        <ui:VisualElement class="setting-row">
+            <ui:Label text="Movement" class="setting-label"/>
+            <ui:ToggleButtonGroup name="movement-group" allow-empty-selection="false" class="segmented">
+                <ui:Button name="movement-continuous" text="Continuous"/>
+                <ui:Button name="movement-teleport" text="Teleport"/>
+            </ui:ToggleButtonGroup>
+        </ui:VisualElement>
+        <ui:VisualElement class="setting-row">
+            <ui:Label text="Turning" class="setting-label"/>
+            <ui:ToggleButtonGroup name="turning-group" allow-empty-selection="false" class="segmented">
+                <ui:Button name="turning-snap" text="Snap"/>
+                <ui:Button name="turning-smooth" text="Smooth"/>
+            </ui:ToggleButtonGroup>
+        </ui:VisualElement>
+        <ui:VisualElement name="snap-angle-row" class="setting-row">
+            <ui:Label text="Snap angle" class="setting-label"/>
+            <ui:ToggleButtonGroup name="snap-angle-group" allow-empty-selection="false" class="segmented">
+                <ui:Button name="snap-30" text="30°"/>
+                <ui:Button name="snap-45" text="45°"/>
+                <ui:Button name="snap-90" text="90°"/>
+            </ui:ToggleButtonGroup>
+        </ui:VisualElement>
+        <ui:VisualElement class="setting-row">
+            <ui:Label text="Vignette" class="setting-label"/>
+            <ui:VisualElement class="setting-control">
+                <ui:Toggle name="vignette-toggle" value="true" class="switch"/>
+                <ui:Slider name="vignette-slider" low-value="0" high-value="1" value="0.5" class="setting-slider"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="setting-row">
+            <ui:Label text="Seated mode" class="setting-label"/>
+            <ui:VisualElement class="setting-control">
+                <ui:Toggle name="seated-toggle" value="false" class="switch"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="setting-row">
+            <ui:Label text="Music" class="setting-label"/>
+            <ui:VisualElement class="setting-control">
+                <ui:Slider name="music-slider" low-value="0" high-value="100" value="70" class="setting-slider"/>
+                <ui:Label name="music-value" text="70" class="slider-value"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="setting-row">
+            <ui:Label text="Sound FX" class="setting-label"/>
+            <ui:VisualElement class="setting-control">
+                <ui:Slider name="sfx-slider" low-value="0" high-value="100" value="85" class="setting-slider"/>
+                <ui:Label name="sfx-value" text="85" class="slider-value"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Button name="back-button" text="‹ Back" class="menu-button small"/>
+    </ui:VisualElement>
+</ui:UXML>

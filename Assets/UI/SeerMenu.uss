@@ -1,0 +1,236 @@
+:root {
+    --bg: #2B2F38;
+    --bg-dark: #1E2128;
+    --gold: #E9B949;
+    --gold-dark: #B8902F;
+    --text: #F2EEE3;
+    --text-dim: #8C909A;
+    --heart: #E0474C;
+}
+
+.menu-root {
+    width: 420px;
+    align-items: center;
+}
+
+.settings-instance {
+    width: 100%;
+}
+
+.panel {
+    width: 100%;
+    padding: 28px 24px 20px 24px;
+    background-color: var(--bg);
+    border-width: 3px;
+    border-color: var(--gold);
+    border-radius: 18px;
+    align-items: stretch;
+}
+
+.panel-eye {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    translate: -50% 0;
+    width: 44px;
+    height: 28px;
+    border-radius: 14px;
+    background-color: var(--bg-dark);
+    border-width: 2px;
+    border-color: var(--gold);
+    /* background-image: url("project://database/Assets/UI/eye.png"); */
+}
+
+.panel-title {
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: var(--text);
+    -unity-text-align: middle-center;
+    margin-bottom: 12px;
+}
+
+.hearts {
+    flex-direction: row;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.heart {
+    width: 28px;
+    height: 26px;
+    margin: 0 3px;
+    /* background-image: url("project://database/Assets/UI/heart.png"); */
+    background-color: var(--heart);
+    -unity-background-image-tint-color: var(--heart);
+}
+
+.heart.empty {
+    background-color: var(--text-dim);
+    -unity-background-image-tint-color: var(--text-dim);
+}
+
+.subtle {
+    color: var(--text-dim);
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    margin-bottom: 8px;
+}
+
+.hint {
+    color: #5E626B;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+}
+
+.divider {
+    height: 2px;
+    background-color: #454A55;
+    margin: 12px 0;
+}
+
+.menu-button {
+    height: 60px;
+    margin: 6px 0;
+    font-size: 22px;
+    color: var(--text);
+    background-color: var(--bg-dark);
+    border-width: 2px;
+    border-color: #4A4F5A;
+    border-radius: 10px;
+    transition-duration: 0.1s;
+}
+
+.menu-button:hover {
+    border-color: var(--gold);
+}
+
+.menu-button:active {
+    scale: 0.97 0.97;
+}
+
+.menu-button.primary {
+    background-color: var(--gold);
+    border-color: var(--gold-dark);
+    color: var(--bg-dark);
+    -unity-font-style: bold;
+}
+
+.menu-button.primary:hover {
+    background-color: #F4CA63;
+}
+
+.menu-button.small {
+    width: 160px;
+    height: 50px;
+    align-self: center;
+    margin-top: 18px;
+}
+
+.row {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.half {
+    width: 48.5%;
+}
+
+.setting-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    margin: 3px 0;
+}
+
+.setting-label {
+    color: var(--text);
+    font-size: 18px;
+    -unity-font-style: bold;
+    width: 120px;
+}
+
+.setting-control {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+}
+
+.segmented {
+    flex-grow: 1;
+    margin: 0;
+}
+
+.segmented .unity-toggle-button-group__container {
+    background-color: var(--bg-dark);
+    border-radius: 22px;
+    border-width: 2px;
+    border-color: #4A4F5A;
+    padding: 3px;
+}
+
+.segmented Button {
+    flex-grow: 1;
+    height: 40px;
+    margin: 0;
+    font-size: 16px;
+    color: var(--text);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 18px;
+}
+
+.segmented Button:checked {
+    background-color: var(--gold);
+    color: var(--bg-dark);
+    -unity-font-style: bold;
+}
+
+.switch {
+    margin: 0 12px 0 0;
+}
+
+.switch .unity-toggle__checkmark {
+    width: 52px;
+    height: 28px;
+    border-radius: 14px;
+    border-width: 2px;
+    border-color: #4A4F5A;
+    background-color: var(--bg-dark);
+    background-image: none;
+}
+
+.switch:checked .unity-toggle__checkmark {
+    background-color: var(--gold);
+    border-color: var(--gold-dark);
+}
+
+.setting-slider {
+    flex-grow: 1;
+    margin: 0;
+}
+
+.setting-slider .unity-base-slider__tracker {
+    height: 6px;
+    margin-top: -3px;
+    background-color: #4A4F5A;
+    border-width: 0;
+    border-radius: 3px;
+}
+
+.setting-slider .unity-base-slider__dragger {
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+    border-radius: 12px;
+    background-color: var(--text);
+    border-width: 2px;
+    border-color: var(--gold);
+}
+
+.slider-value {
+    width: 40px;
+    color: var(--text);
+    font-size: 16px;
+    -unity-text-align: middle-right;
+}
