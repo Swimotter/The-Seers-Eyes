@@ -7,6 +7,6 @@ namespace Swimotter.Seer.Global
     public class DefaultSettingsSO : ScriptableObject
     {
         [SerializeField]
-        public GameSettingsData defaults = new();
+        private GameSettingsData defaults = new();
     }
 }

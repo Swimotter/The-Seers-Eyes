@@ -22,7 +22,8 @@ namespace Swimotter.Seer.Global
         {
             if (Instance != null)
             {
-                Destroy(gameObject); return;
+                Destroy(gameObject);
+                return;
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
