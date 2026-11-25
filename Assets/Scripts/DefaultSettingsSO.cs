@@ -1,0 +1,12 @@
+using UnityEngine;
+
+
+namespace Swimotter.Seer.Global
+{
+    [CreateAssetMenu(fileName = "DefaultGameSettings", menuName = "Settings/Default Game Settings")]
+    public class DefaultSettingsSO : ScriptableObject
+    {
+        [SerializeField]
+        public GameSettingsData defaults = new();
+    }
+}
