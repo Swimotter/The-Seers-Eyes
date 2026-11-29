@@ -17,7 +17,7 @@ public class PlayerController : MonoBehaviour
     private TrackedPoseDriver headPoseDriver;
 
     private Vector3 storedCameraForward;
-    private Vector3 storedRigPosition;
+    private Vector3 storedCameraPosition;
     private Vector3 lockedRigPosition;
     private Vector3 storedRigUp;
 
@@ -53,8 +53,9 @@ public class PlayerController : MonoBehaviour
         IsInRemoteView = true;
 
         // Store original positions
-        storedRigPosition = xrOrigin.transform.position;
-        storedCameraForward = xrOrigin.Camera.transform.forward;
+        Transform cam = xrOrigin.Camera.transform;
+        storedCameraPosition = cam.position;
+        storedCameraForward = cam.forward;
         storedRigUp = xrOrigin.transform.up;
 
         SetMovementEnabled(false);
@@ -80,15 +81,21 @@ public class PlayerController : MonoBehaviour
 
         IsInRemoteView = false;
 
-        // Enable room-scale movement
+        // Enable room-scale movement and apply current headset position
         if (headPoseDriver != null)
         {
             headPoseDriver.trackingType = TrackedPoseDriver.TrackingType.RotationAndPosition;
+
+            if (headPoseDriver.positionAction != null && headPoseDriver.positionAction != null)
+            {
+                xrOrigin.Camera.transform.localPosition = headPoseDriver.positionAction.ReadValue<Vector3>();
+            }
         }
 
         // Move to stored positions
         xrOrigin.MatchOriginUpCameraForward(storedRigUp, storedCameraForward);
-        xrOrigin.transform.position = storedRigPosition;
+        xrOrigin.MoveCameraToWorldLocation(storedCameraPosition);
+        Physics.SyncTransforms();
 
         SetMovementEnabled(true);
     }
@@ -98,8 +105,9 @@ public class PlayerController : MonoBehaviour
         // Move player body, don't change camera
         if (IsInRemoteView)
         {
-            storedRigPosition = position;
-            storedCameraForward = rotation * Vector3.forward;
+            Vector3 headOffset = storedCameraPosition - xrOrigin.transform.position;
+            storedCameraPosition = position + headOffset;
+            storedCameraForward = rotation * Vector3.forward;   
             return;
         }
 
