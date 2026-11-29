@@ -33,7 +33,6 @@ public class SeerEye : MonoBehaviour, IViewTrackable
 
     private void OnEnable()
     {
-        InputManager.Instance.OnAnyTriggerStarted += ReturnFromEyeView;
         grabInteractable.selectEntered.AddListener(OnSelectEntered);
         grabInteractable.selectExited.AddListener(OnSelectExited);
         if (isPlaced)
@@ -44,7 +43,6 @@ public class SeerEye : MonoBehaviour, IViewTrackable
 
     private void OnDisable()
     {
-        InputManager.Instance.OnAnyTriggerStarted -= ReturnFromEyeView;
         grabInteractable.selectEntered.RemoveListener(OnSelectEntered);
         grabInteractable.selectExited.RemoveListener(OnSelectExited);
         InterfaceVisibilityManager.Instance.Unregister(this);
@@ -79,6 +77,11 @@ public class SeerEye : MonoBehaviour, IViewTrackable
 
     public void WhileInView()
     {
+        if (!isPlaced)
+        {
+            return;
+        }
+
         remainingStareTime -= Time.deltaTime;
 
         if (remainingStareTime <= 0f)
@@ -91,6 +94,7 @@ public class SeerEye : MonoBehaviour, IViewTrackable
     {
         remainingStareTime = requiredStareTime;
 
+        InputManager.Instance.OnAnyTriggerStarted += ReturnFromEyeView;
         InterfaceVisibilityManager.Instance.Unregister(this);
         onEnterEyeView?.Invoke();
     }
@@ -102,6 +106,7 @@ public class SeerEye : MonoBehaviour, IViewTrackable
         onExitEyeView?.Invoke();
 
         // The eye will always still be in the pedestal
+        InputManager.Instance.OnAnyTriggerStarted -= ReturnFromEyeView;
         InterfaceVisibilityManager.Instance.Register(this);
     }
 }
