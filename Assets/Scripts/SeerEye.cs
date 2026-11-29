@@ -21,7 +21,6 @@ public class SeerEye : MonoBehaviour, IViewTrackable
 
     private float remainingStareTime;
     private bool isPlaced;
-    private bool isMainCamera;
 
     public Bounds ViewBounds => new(_renderer.bounds.center, _renderer.bounds.size * 2f);
 
@@ -90,7 +89,6 @@ public class SeerEye : MonoBehaviour, IViewTrackable
 
     private void EnterEyeView()
     {
-        isMainCamera = true;
         remainingStareTime = requiredStareTime;
 
         InterfaceVisibilityManager.Instance.Unregister(this);
@@ -99,7 +97,6 @@ public class SeerEye : MonoBehaviour, IViewTrackable
 
     public void ReturnFromEyeView()
     {
-        isMainCamera = false;
         remainingStareTime = requiredStareTime;
 
         onExitEyeView?.Invoke();
