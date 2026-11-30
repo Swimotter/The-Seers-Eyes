@@ -12,33 +12,33 @@ using UnityEngine;
 
 namespace UnityEditor.XR.Interaction.Toolkit.Samples.Hands.Editor
 {
-    /// <summary>
-    /// Unity Editor class which registers Project Validation rules for the Hands Interaction Demo sample,
-    /// checking that other required samples and packages are installed.
-    /// </summary>
-    static class HandsSampleProjectValidation
-    {
-        const string k_SampleDisplayName = "Hands Interaction Demo";
-        const string k_Category = "XR Interaction Toolkit";
-        const string k_StarterAssetsSampleName = "Starter Assets";
-        const string k_HandVisualizerSampleName = "HandVisualizer";
-        const string k_ProjectValidationSettingsPath = "Project/XR Plug-in Management/Project Validation";
-        const string k_HandsPackageDisplayName = "XR Hands";
-        const string k_HandsPackageName = "com.unity.xr.hands";
-        const string k_XRIPackageName = "com.unity.xr.interaction.toolkit";
-        const string k_ShaderGraphPackageName = "com.unity.shadergraph";
+  /// <summary>
+  /// Unity Editor class which registers Project Validation rules for the Hands Interaction Demo sample,
+  /// checking that other required samples and packages are installed.
+  /// </summary>
+  static class HandsSampleProjectValidation
+  {
+    const string k_SampleDisplayName = "Hands Interaction Demo";
+    const string k_Category = "XR Interaction Toolkit";
+    const string k_StarterAssetsSampleName = "Starter Assets";
+    const string k_HandVisualizerSampleName = "HandVisualizer";
+    const string k_ProjectValidationSettingsPath = "Project/XR Plug-in Management/Project Validation";
+    const string k_HandsPackageDisplayName = "XR Hands";
+    const string k_HandsPackageName = "com.unity.xr.hands";
+    const string k_XRIPackageName = "com.unity.xr.interaction.toolkit";
+    const string k_ShaderGraphPackageName = "com.unity.shadergraph";
 
-        static readonly PackageVersion s_MinimumHandsPackageVersion = new PackageVersion("1.6.2");
-        static readonly PackageVersion s_RecommendedHandsPackageVersion = new PackageVersion("1.6.2");
-        static readonly PackageVersion s_TargetInstallHandsPackageVersion = new PackageVersion("1.7.3");
+    static readonly PackageVersion s_MinimumHandsPackageVersion = new PackageVersion("1.6.2");
+    static readonly PackageVersion s_RecommendedHandsPackageVersion = new PackageVersion("1.6.2");
+    static readonly PackageVersion s_TargetInstallHandsPackageVersion = new PackageVersion("1.7.3");
 
-        static AddRequest s_HandsPackageAddRequest;
-        static AddRequest s_ShaderGraphPackageAddRequest;
+    static AddRequest s_HandsPackageAddRequest;
+    static AddRequest s_ShaderGraphPackageAddRequest;
 
-        static readonly BuildTargetGroup[] s_BuildTargetGroups =
-            ((BuildTargetGroup[])Enum.GetValues(typeof(BuildTargetGroup))).Distinct().ToArray();
+    static readonly BuildTargetGroup[] s_BuildTargetGroups =
+        ((BuildTargetGroup[])Enum.GetValues(typeof(BuildTargetGroup))).Distinct().ToArray();
 
-        static readonly List<BuildValidationRule> s_BuildValidationRules = new List<BuildValidationRule>
+    static readonly List<BuildValidationRule> s_BuildValidationRules = new List<BuildValidationRule>
         {
             new BuildValidationRule
             {
@@ -128,95 +128,95 @@ namespace UnityEditor.XR.Interaction.Toolkit.Samples.Hands.Editor
             },
         };
 
-        [InitializeOnLoadMethod]
-        static void RegisterProjectValidationRules()
-        {
-            foreach (var buildTargetGroup in s_BuildTargetGroups)
-            {
-                BuildValidator.AddRules(buildTargetGroup, s_BuildValidationRules);
-            }
+    [InitializeOnLoadMethod]
+    static void RegisterProjectValidationRules()
+    {
+      foreach (var buildTargetGroup in s_BuildTargetGroups)
+      {
+        BuildValidator.AddRules(buildTargetGroup, s_BuildValidationRules);
+      }
 
-            // Delay evaluating conditions for issues to give time for Package Manager and UPM cache to fully initialize.
-            EditorApplication.delayCall += ShowWindowIfIssuesExist;
-        }
-
-        static void ShowWindowIfIssuesExist()
-        {
-            foreach (var validation in s_BuildValidationRules)
-            {
-                if (validation.CheckPredicate == null || (!validation.CheckPredicate.Invoke() && validation.Error))
-                {
-                    ShowWindow();
-                    return;
-                }
-            }
-        }
-
-        internal static void ShowWindow()
-        {
-            // Delay opening the window since sometimes other settings in the player settings provider redirect to the
-            // project validation window causing serialized objects to be nullified.
-            EditorApplication.delayCall += () =>
-            {
-                SettingsService.OpenProjectSettings(k_ProjectValidationSettingsPath);
-            };
-        }
-
-        static bool TryFindSample(string packageName, string packageVersion, string sampleDisplayName, out Sample sample)
-        {
-            sample = default;
-
-            if (!PackageVersionUtility.IsPackageInstalled(packageName))
-                return false;
-
-            IEnumerable<Sample> packageSamples;
-            try
-            {
-                packageSamples = Sample.FindByPackage(packageName, packageVersion);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"Couldn't find samples of the {ToString(packageName, packageVersion)} package; aborting project validation rule. Exception: {e}");
-                return false;
-            }
-
-            if (packageSamples == null)
-            {
-                Debug.LogWarning($"Couldn't find samples of the {ToString(packageName, packageVersion)} package; aborting project validation rule.");
-                return false;
-            }
-
-            foreach (var packageSample in packageSamples)
-            {
-                if (packageSample.displayName == sampleDisplayName)
-                {
-                    sample = packageSample;
-                    return true;
-                }
-            }
-
-            Debug.LogWarning($"Couldn't find {sampleDisplayName} sample in the {ToString(packageName, packageVersion)} package; aborting project validation rule.");
-            return false;
-        }
-
-        static string ToString(string packageName, string packageVersion)
-        {
-            return string.IsNullOrEmpty(packageVersion) ? packageName : $"{packageName}@{packageVersion}";
-        }
-
-        static bool TextMeshProEssentialsInstalled()
-        {
-            // Matches logic in Project Settings window, see TMP_PackageResourceImporter.cs.
-            // For simplicity, we don't also copy the check if the asset needs to be updated.
-            return File.Exists(Path.Combine("Assets", "TextMesh Pro", "Resources", "TMP Settings.asset"));
-        }
-
-        static string GetImportSampleVersionMessage(string packageFolderName, string sampleDisplayName, PackageVersion version)
-        {
-            if (ProjectValidationUtility.SampleImportMeetsMinimumVersion(packageFolderName, sampleDisplayName, version) || !ProjectValidationUtility.HasSampleImported(packageFolderName, sampleDisplayName))
-                return string.Empty;
-
-            return $"An older version of {sampleDisplayName} has been found. This may cause errors.";
-        }
+      // Delay evaluating conditions for issues to give time for Package Manager and UPM cache to fully initialize.
+      EditorApplication.delayCall += ShowWindowIfIssuesExist;
     }
+
+    static void ShowWindowIfIssuesExist()
+    {
+      foreach (var validation in s_BuildValidationRules)
+      {
+        if (validation.CheckPredicate == null || (!validation.CheckPredicate.Invoke() && validation.Error))
+        {
+          ShowWindow();
+          return;
+        }
+      }
+    }
+
+    internal static void ShowWindow()
+    {
+      // Delay opening the window since sometimes other settings in the player settings provider redirect to the
+      // project validation window causing serialized objects to be nullified.
+      EditorApplication.delayCall += () =>
+      {
+        SettingsService.OpenProjectSettings(k_ProjectValidationSettingsPath);
+      };
+    }
+
+    static bool TryFindSample(string packageName, string packageVersion, string sampleDisplayName, out Sample sample)
+    {
+      sample = default;
+
+      if (!PackageVersionUtility.IsPackageInstalled(packageName))
+        return false;
+
+      IEnumerable<Sample> packageSamples;
+      try
+      {
+        packageSamples = Sample.FindByPackage(packageName, packageVersion);
+      }
+      catch (Exception e)
+      {
+        Debug.LogError($"Couldn't find samples of the {ToString(packageName, packageVersion)} package; aborting project validation rule. Exception: {e}");
+        return false;
+      }
+
+      if (packageSamples == null)
+      {
+        Debug.LogWarning($"Couldn't find samples of the {ToString(packageName, packageVersion)} package; aborting project validation rule.");
+        return false;
+      }
+
+      foreach (var packageSample in packageSamples)
+      {
+        if (packageSample.displayName == sampleDisplayName)
+        {
+          sample = packageSample;
+          return true;
+        }
+      }
+
+      Debug.LogWarning($"Couldn't find {sampleDisplayName} sample in the {ToString(packageName, packageVersion)} package; aborting project validation rule.");
+      return false;
+    }
+
+    static string ToString(string packageName, string packageVersion)
+    {
+      return string.IsNullOrEmpty(packageVersion) ? packageName : $"{packageName}@{packageVersion}";
+    }
+
+    static bool TextMeshProEssentialsInstalled()
+    {
+      // Matches logic in Project Settings window, see TMP_PackageResourceImporter.cs.
+      // For simplicity, we don't also copy the check if the asset needs to be updated.
+      return File.Exists(Path.Combine("Assets", "TextMesh Pro", "Resources", "TMP Settings.asset"));
+    }
+
+    static string GetImportSampleVersionMessage(string packageFolderName, string sampleDisplayName, PackageVersion version)
+    {
+      if (ProjectValidationUtility.SampleImportMeetsMinimumVersion(packageFolderName, sampleDisplayName, version) || !ProjectValidationUtility.HasSampleImported(packageFolderName, sampleDisplayName))
+        return string.Empty;
+
+      return $"An older version of {sampleDisplayName} has been found. This may cause errors.";
+    }
+  }
 }

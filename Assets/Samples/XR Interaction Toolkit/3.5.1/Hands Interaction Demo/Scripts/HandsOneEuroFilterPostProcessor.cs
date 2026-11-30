@@ -6,127 +6,127 @@ using UnityEngine.XR.Hands.Processing;
 
 namespace UnityEngine.XR.Interaction.Toolkit.Samples.Hands
 {
-    /// <summary>
-    /// A post processor for XR hand tracking data, using the One Euro filter to smooth hand positions.
-    /// </summary>
+  /// <summary>
+  /// A post processor for XR hand tracking data, using the One Euro filter to smooth hand positions.
+  /// </summary>
 #if XR_HANDS_1_2_OR_NEWER
-    public class HandsOneEuroFilterPostProcessor : MonoBehaviour, IXRHandProcessor
+  public class HandsOneEuroFilterPostProcessor : MonoBehaviour, IXRHandProcessor
 #else
     public class HandsOneEuroFilterPostProcessor : MonoBehaviour
 #endif
-    {
-        [SerializeField]
-        [Tooltip("Smoothing amount at low speeds.")]
+  {
+    [SerializeField]
+    [Tooltip("Smoothing amount at low speeds.")]
 #pragma warning disable CS0414 // Field assigned but its value is never used -- Keep to retain serialized value when XR Hands is not installed
-        float m_FilterMinCutoff = 50f;
+    float m_FilterMinCutoff = 50f;
 #pragma warning restore CS0414
 
-        [SerializeField]
-        [Tooltip("Filter's responsiveness to speed changes.")]
+    [SerializeField]
+    [Tooltip("Filter's responsiveness to speed changes.")]
 #pragma warning disable CS0414 // Field assigned but its value is never used -- Keep to retain serialized value when XR Hands is not installed
-        float m_FilterBeta = 10f;
+    float m_FilterBeta = 10f;
 #pragma warning restore CS0414
 
 #if XR_HANDS_1_2_OR_NEWER
-        /// <inheritdoc />
-        public int callbackOrder => 0;
+    /// <inheritdoc />
+    public int callbackOrder => 0;
 
-        readonly OneEuroFilterVector3 m_LeftHandFilter = new OneEuroFilterVector3(Vector3.zero);
-        readonly OneEuroFilterVector3 m_RightHandFilter = new OneEuroFilterVector3(Vector3.zero);
+    readonly OneEuroFilterVector3 m_LeftHandFilter = new OneEuroFilterVector3(Vector3.zero);
+    readonly OneEuroFilterVector3 m_RightHandFilter = new OneEuroFilterVector3(Vector3.zero);
 
-        bool m_WasLeftHandTrackedLastFrame;
-        bool m_WasRightHandTrackedLastFrame;
+    bool m_WasLeftHandTrackedLastFrame;
+    bool m_WasRightHandTrackedLastFrame;
 
-        XRHandSubsystem m_Subsystem;
-        static readonly List<XRHandSubsystem> s_SubsystemsReuse = new List<XRHandSubsystem>();
+    XRHandSubsystem m_Subsystem;
+    static readonly List<XRHandSubsystem> s_SubsystemsReuse = new List<XRHandSubsystem>();
 #endif
 
 #if XR_HANDS_1_2_OR_NEWER
-        /// <summary>
-        /// See <see cref="MonoBehaviour"/>.
-        /// </summary>
-        void OnDisable()
+    /// <summary>
+    /// See <see cref="MonoBehaviour"/>.
+    /// </summary>
+    void OnDisable()
+    {
+      if (m_Subsystem != null)
+      {
+        m_Subsystem.UnregisterProcessor(this);
+        m_Subsystem = null;
+      }
+    }
+
+    /// <summary>
+    /// See <see cref="MonoBehaviour"/>.
+    /// </summary>
+    void Update()
+    {
+      if (m_Subsystem != null && m_Subsystem.running)
+        return;
+
+      SubsystemManager.GetSubsystems(s_SubsystemsReuse);
+      var foundRunningHandSubsystem = false;
+      for (var i = 0; i < s_SubsystemsReuse.Count; ++i)
+      {
+        var handSubsystem = s_SubsystemsReuse[i];
+        if (handSubsystem.running)
         {
-            if (m_Subsystem != null)
-            {
-                m_Subsystem.UnregisterProcessor(this);
-                m_Subsystem = null;
-            }
+          m_Subsystem?.UnregisterProcessor(this);
+          m_Subsystem = handSubsystem;
+          foundRunningHandSubsystem = true;
+          break;
         }
+      }
 
-        /// <summary>
-        /// See <see cref="MonoBehaviour"/>.
-        /// </summary>
-        void Update()
+      if (!foundRunningHandSubsystem)
+        return;
+
+      m_WasLeftHandTrackedLastFrame = false;
+      m_WasRightHandTrackedLastFrame = false;
+      m_Subsystem.RegisterProcessor(this);
+    }
+
+    /// <inheritdoc />
+    public void ProcessJoints(XRHandSubsystem subsystem, XRHandSubsystem.UpdateSuccessFlags successFlags, XRHandSubsystem.UpdateType updateType)
+    {
+      var leftHand = subsystem.leftHand;
+      if (leftHand.isTracked)
+      {
+        var leftHandPose = leftHand.rootPose;
+        if (!m_WasLeftHandTrackedLastFrame)
         {
-            if (m_Subsystem != null && m_Subsystem.running)
-                return;
-
-            SubsystemManager.GetSubsystems(s_SubsystemsReuse);
-            var foundRunningHandSubsystem = false;
-            for (var i = 0; i < s_SubsystemsReuse.Count; ++i)
-            {
-                var handSubsystem = s_SubsystemsReuse[i];
-                if (handSubsystem.running)
-                {
-                    m_Subsystem?.UnregisterProcessor(this);
-                    m_Subsystem = handSubsystem;
-                    foundRunningHandSubsystem = true;
-                    break;
-                }
-            }
-
-            if (!foundRunningHandSubsystem)
-                return;
-
-            m_WasLeftHandTrackedLastFrame = false;
-            m_WasRightHandTrackedLastFrame = false;
-            m_Subsystem.RegisterProcessor(this);
+          m_LeftHandFilter.Initialize(leftHandPose.position);
         }
-
-        /// <inheritdoc />
-        public void ProcessJoints(XRHandSubsystem subsystem, XRHandSubsystem.UpdateSuccessFlags successFlags, XRHandSubsystem.UpdateType updateType)
+        else
         {
-            var leftHand = subsystem.leftHand;
-            if (leftHand.isTracked)
-            {
-                var leftHandPose = leftHand.rootPose;
-                if (!m_WasLeftHandTrackedLastFrame)
-                {
-                    m_LeftHandFilter.Initialize(leftHandPose.position);
-                }
-                else
-                {
-                    var newLeftPosition = m_LeftHandFilter.Filter(leftHandPose.position, Time.deltaTime, m_FilterMinCutoff, m_FilterBeta);
-                    var newLeftPose = new Pose(newLeftPosition, leftHandPose.rotation);
+          var newLeftPosition = m_LeftHandFilter.Filter(leftHandPose.position, Time.deltaTime, m_FilterMinCutoff, m_FilterBeta);
+          var newLeftPose = new Pose(newLeftPosition, leftHandPose.rotation);
 
-                    leftHand.SetRootPose(newLeftPose);
-                    subsystem.SetCorrespondingHand(leftHand);
-                }
-            }
-
-            m_WasLeftHandTrackedLastFrame = leftHand.isTracked;
-
-            var rightHand = subsystem.rightHand;
-            if (rightHand.isTracked)
-            {
-                var rightHandPose = rightHand.rootPose;
-                if (!m_WasRightHandTrackedLastFrame)
-                {
-                    m_RightHandFilter.Initialize(rightHandPose.position);
-                }
-                else
-                {
-                    var newRightPosition = m_RightHandFilter.Filter(rightHandPose.position, Time.deltaTime, m_FilterMinCutoff, m_FilterBeta);
-                    var newRightPose = new Pose(newRightPosition, rightHandPose.rotation);
-
-                    rightHand.SetRootPose(newRightPose);
-                    subsystem.SetCorrespondingHand(rightHand);
-                }
-            }
-
-            m_WasRightHandTrackedLastFrame = rightHand.isTracked;
+          leftHand.SetRootPose(newLeftPose);
+          subsystem.SetCorrespondingHand(leftHand);
         }
+      }
+
+      m_WasLeftHandTrackedLastFrame = leftHand.isTracked;
+
+      var rightHand = subsystem.rightHand;
+      if (rightHand.isTracked)
+      {
+        var rightHandPose = rightHand.rootPose;
+        if (!m_WasRightHandTrackedLastFrame)
+        {
+          m_RightHandFilter.Initialize(rightHandPose.position);
+        }
+        else
+        {
+          var newRightPosition = m_RightHandFilter.Filter(rightHandPose.position, Time.deltaTime, m_FilterMinCutoff, m_FilterBeta);
+          var newRightPose = new Pose(newRightPosition, rightHandPose.rotation);
+
+          rightHand.SetRootPose(newRightPose);
+          subsystem.SetCorrespondingHand(rightHand);
+        }
+      }
+
+      m_WasRightHandTrackedLastFrame = rightHand.isTracked;
+    }
 #else
         /// <summary>
         /// See <see cref="MonoBehaviour"/>.
@@ -137,5 +137,5 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.Hands
             enabled = false;
         }
 #endif
-    }
+  }
 }
