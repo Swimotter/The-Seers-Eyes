@@ -1,6 +1,7 @@
 using UnityEngine;
 
 
+[RequireComponent(typeof(Collider))]
 public class Dummy : MonoBehaviour, IAttackable
 {
   [SerializeField]
