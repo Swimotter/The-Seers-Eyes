@@ -13,6 +13,6 @@ public interface IShieldInteractable
   ShieldInteractionType InteractionType { get; }
   float StunDuration { get; }
 
-  void OnReflected(Vector3 newDirection, GameObject newOwner);
-  void OnBlocked();
+  void OnReflected(Vector3 newDirection, GameObject newOwner) { }
+  void OnBlocked() { }
 }
