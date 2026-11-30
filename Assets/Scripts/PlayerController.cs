@@ -7,133 +7,134 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 [RequireComponent(typeof(XROrigin), typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
-    [Header("Controllers")]
-    [SerializeField]
-    private GameObject[] controllers;
+  [Header("Controllers")]
+  [SerializeField]
+  private GameObject[] controllers;
 
-    private XROrigin xrOrigin;
-    private CharacterController characterController;
-    private GameObject locomotionRoot;
-    private TrackedPoseDriver headPoseDriver;
+  private XROrigin xrOrigin;
+  private CharacterController characterController;
+  private GameObject locomotionRoot;
+  private TrackedPoseDriver headPoseDriver;
 
-    private Vector3 storedCameraForward;
-    private Vector3 storedCameraPosition;
-    private Vector3 lockedRigPosition;
-    private Vector3 storedRigUp;
+  private Vector3 storedCameraForward;
+  private Vector3 storedCameraPosition;
+  private Vector3 lockedRigPosition;
+  private Vector3 storedRigUp;
 
-    public bool IsInRemoteView { get; private set; }
+  public bool IsInRemoteView { get; private set; }
 
-    private void Awake()
+  private void Awake()
+  {
+    xrOrigin = GetComponent<XROrigin>();
+    characterController = GetComponent<CharacterController>();
+    headPoseDriver = xrOrigin.Camera.GetComponent<TrackedPoseDriver>();
+
+    LocomotionMediator mediator = GetComponentInChildren<LocomotionMediator>(true);
+    if (mediator != null)
     {
-        xrOrigin = GetComponent<XROrigin>();
-        characterController = GetComponent<CharacterController>();
-        headPoseDriver = xrOrigin.Camera.GetComponent<TrackedPoseDriver>();
-
-        LocomotionMediator mediator = GetComponentInChildren<LocomotionMediator>(true);
-        if (mediator != null)
-        {
-            locomotionRoot = mediator.gameObject;
-        }
+      locomotionRoot = mediator.gameObject;
     }
-    private void LateUpdate()
+  }
+  private void LateUpdate()
+  {
+    if (IsInRemoteView)
     {
-        if (IsInRemoteView)
-        {
-            xrOrigin.transform.position = lockedRigPosition;
-        }
+      xrOrigin.transform.position = lockedRigPosition;
     }
+  }
 
-    public void EnterRemoteView(Transform viewPoint)
+  public void EnterRemoteView(Transform viewPoint)
+  {
+    if (IsInRemoteView || viewPoint == null)
     {
-        if (IsInRemoteView || viewPoint == null)
-        {
-            return;
-        }
-
-        IsInRemoteView = true;
-
-        // Store original positions
-        Transform cam = xrOrigin.Camera.transform;
-        storedCameraPosition = cam.position;
-        storedCameraForward = cam.forward;
-        storedRigUp = xrOrigin.transform.up;
-
-        SetMovementEnabled(false);
-
-        // Prevent room-scale movement
-        if (headPoseDriver != null)
-        {
-            headPoseDriver.trackingType = TrackedPoseDriver.TrackingType.RotationOnly;
-        }
-
-        // Move camera to view
-        xrOrigin.MoveCameraToWorldLocation(viewPoint.position);
-        xrOrigin.MatchOriginUpCameraForward(viewPoint.up, viewPoint.forward);
-        lockedRigPosition = xrOrigin.transform.position;
+      return;
     }
 
-    public void ExitRemoteView()
+    IsInRemoteView = true;
+
+    // Store original positions
+    Transform cam = xrOrigin.Camera.transform;
+    storedCameraPosition = cam.position;
+    storedCameraForward = cam.forward;
+    storedRigUp = xrOrigin.transform.up;
+
+    SetMovementEnabled(false);
+
+    // Prevent room-scale movement
+    if (headPoseDriver != null)
     {
-        if (!IsInRemoteView)
-        {
-            return;
-        }
-
-        IsInRemoteView = false;
-
-        // Enable room-scale movement and apply current headset position
-        if (headPoseDriver != null)
-        {
-            headPoseDriver.trackingType = TrackedPoseDriver.TrackingType.RotationAndPosition;
-
-            if (headPoseDriver.positionAction != null && headPoseDriver.positionAction != null)
-            {
-                xrOrigin.Camera.transform.localPosition = headPoseDriver.positionAction.ReadValue<Vector3>();
-            }
-        }
-
-        // Move to stored positions
-        xrOrigin.MatchOriginUpCameraForward(storedRigUp, storedCameraForward);
-        xrOrigin.MoveCameraToWorldLocation(storedCameraPosition);
-        Physics.SyncTransforms();
-
-        SetMovementEnabled(true);
+      headPoseDriver.trackingType = TrackedPoseDriver.TrackingType.RotationOnly;
     }
 
-    public void TeleportPlayer(Vector3 position, Quaternion rotation)
+    // Move camera to view
+    xrOrigin.MoveCameraToWorldLocation(viewPoint.position);
+    xrOrigin.MatchOriginUpCameraForward(viewPoint.up, viewPoint.forward);
+    lockedRigPosition = xrOrigin.transform.position;
+  }
+
+  public void ExitRemoteView()
+  {
+    if (!IsInRemoteView)
     {
-        // Move player body, don't change camera
-        if (IsInRemoteView)
-        {
-            Vector3 headOffset = storedCameraPosition - xrOrigin.transform.position;
-            storedCameraPosition = position + headOffset;
-            storedCameraForward = rotation * Vector3.forward;   
-            return;
-        }
-
-        bool wasControllerEnabled = characterController.enabled;
-        characterController.enabled = false;
-
-        xrOrigin.transform.SetPositionAndRotation(position, rotation);
-
-        if (wasControllerEnabled) {
-            characterController.enabled = true;
-        }
+      return;
     }
 
-    private void SetMovementEnabled(bool isEnabled)
+    IsInRemoteView = false;
+
+    // Enable room-scale movement and apply current headset position
+    if (headPoseDriver != null)
     {
-        characterController.enabled = isEnabled;
-        if (locomotionRoot != null)
-        {
-            locomotionRoot.SetActive(isEnabled);
-        }
-        foreach (GameObject controller in controllers)
-        {
-            if (controller != null)
-            {
-                controller.SetActive(isEnabled);
-            }
-        }
+      headPoseDriver.trackingType = TrackedPoseDriver.TrackingType.RotationAndPosition;
+
+      if (headPoseDriver.positionAction != null && headPoseDriver.positionAction != null)
+      {
+        xrOrigin.Camera.transform.localPosition = headPoseDriver.positionAction.ReadValue<Vector3>();
+      }
     }
+
+    // Move to stored positions
+    xrOrigin.MatchOriginUpCameraForward(storedRigUp, storedCameraForward);
+    xrOrigin.MoveCameraToWorldLocation(storedCameraPosition);
+    Physics.SyncTransforms();
+
+    SetMovementEnabled(true);
+  }
+
+  public void TeleportPlayer(Vector3 position, Quaternion rotation)
+  {
+    // Move player body, don't change camera
+    if (IsInRemoteView)
+    {
+      Vector3 headOffset = storedCameraPosition - xrOrigin.transform.position;
+      storedCameraPosition = position + headOffset;
+      storedCameraForward = rotation * Vector3.forward;
+      return;
+    }
+
+    bool wasControllerEnabled = characterController.enabled;
+    characterController.enabled = false;
+
+    xrOrigin.transform.SetPositionAndRotation(position, rotation);
+
+    if (wasControllerEnabled)
+    {
+      characterController.enabled = true;
+    }
+  }
+
+  private void SetMovementEnabled(bool isEnabled)
+  {
+    characterController.enabled = isEnabled;
+    if (locomotionRoot != null)
+    {
+      locomotionRoot.SetActive(isEnabled);
+    }
+    foreach (GameObject controller in controllers)
+    {
+      if (controller != null)
+      {
+        controller.SetActive(isEnabled);
+      }
+    }
+  }
 }
