@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Events;
 
 
 [RequireComponent(typeof(Rigidbody), typeof(Collider), typeof(NavMeshAgent))]
@@ -64,6 +65,9 @@ public class SwordEnemy : MonoBehaviour, IAttackable, ITargetable
   [SerializeField]
   private float flashTime = 0.1f;
 
+  [Header("Events")]
+  public UnityEvent onDeath;
+
   public int Damage => damage;
 
   private Rigidbody rb;
@@ -78,6 +82,7 @@ public class SwordEnemy : MonoBehaviour, IAttackable, ITargetable
     health -= damage;
     if (health <= 0)
     {
+      onDeath?.Invoke();
       Destroy(gameObject);
       return;
     }
