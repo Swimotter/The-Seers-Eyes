@@ -186,7 +186,7 @@ GameObject:
   - component: {fileID: 142816914}
   - component: {fileID: 142816913}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: EyePedestal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1532,7 +1532,7 @@ GameObject:
   - component: {fileID: 1249617918}
   - component: {fileID: 1249617922}
   m_Layer: 0
-  m_Name: Plane
+  m_Name: Floor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2237,7 +2237,7 @@ MonoBehaviour:
   m_InteractionManager: {fileID: 0}
   m_Colliders: []
   m_InteractionLayers:
-    m_Bits: 2
+    m_Bits: 3
   m_DistanceCalculationMode: 1
   m_SelectMode: 0
   m_FocusMode: 1
@@ -3025,15 +3025,15 @@ SceneRoots:
   - {fileID: 299639869}
   - {fileID: 441087506}
   - {fileID: 756192408}
-  - {fileID: 2092139010}
-  - {fileID: 1249617921}
   - {fileID: 1946721112}
-  - {fileID: 236692441}
-  - {fileID: 142816917}
-  - {fileID: 1858649995}
   - {fileID: 808254455}
   - {fileID: 780338881}
   - {fileID: 366487939}
+  - {fileID: 2092139010}
+  - {fileID: 236692441}
+  - {fileID: 1249617921}
+  - {fileID: 142816917}
+  - {fileID: 1858649995}
   - {fileID: 160098315}
   - {fileID: 333656804}
   - {fileID: 794321387}
