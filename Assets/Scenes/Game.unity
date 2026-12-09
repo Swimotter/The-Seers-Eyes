@@ -1414,6 +1414,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 142816917}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &548425100 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1883230248363655243, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+  m_PrefabInstance: {fileID: 441087506}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25a07ef133a37d140a87cdf1f1c75fdf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &735729474 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1670256624, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
@@ -2179,6 +2190,17 @@ Camera:
   m_CorrespondingSourceObject: {fileID: 1767192439, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
   m_PrefabInstance: {fileID: 441087506}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1617884622 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8877177980677234388, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+  m_PrefabInstance: {fileID: 441087506}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25a07ef133a37d140a87cdf1f1c75fdf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1636419630
 GameObject:
   m_ObjectHideFlags: 0
@@ -2883,9 +2905,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21465783ddcb9384895c06138561e574, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SeerEye
+  maxViewDistance: 10
   requiredStareTime: 4
   maxStareDist: 10
   player: {fileID: 22349995}
+  handInteractors:
+  - {fileID: 1617884622}
+  - {fileID: 548425100}
+  socketCooldown: 0.5
   onEnterEyeView:
     m_PersistentCalls:
       m_Calls:
@@ -3391,6 +3418,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bbb02ca3b9c1944e92e614a3697b9c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WatcherStatue
+  maxViewDistance: 20
   moveSpeed: 0.5
   target: {fileID: 22349988}
 --- !u!54 &2095381040
