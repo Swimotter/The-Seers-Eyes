@@ -9,7 +9,14 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 public class SeerEye : MonoBehaviour, IViewTrackable
 {
   [Header("Settings")]
-  [SerializeField] private float requiredStareTime = 4f;
+  [SerializeField]
+  private float maxViewDistance = 10;
+  [SerializeField]
+  private float requiredStareTime = 4f;
+  [SerializeField]
+  private float maxStareDist = 10f;
+  [SerializeField]
+  private PlayerController player;
 
   [Header("Events")]
   public UnityEvent onEnterEyeView;
@@ -22,6 +29,7 @@ public class SeerEye : MonoBehaviour, IViewTrackable
   private bool isPlaced;
 
   public Bounds ViewBounds => new(_renderer.bounds.center, _renderer.bounds.size * 2f);
+  public float MaxViewDistance => maxViewDistance;
 
   private void Awake()
   {

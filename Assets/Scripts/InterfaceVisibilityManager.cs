@@ -84,9 +84,10 @@ public class InterfaceVisibilityManager : MonoBehaviour
 
       Bounds bounds = entry.Target.ViewBounds;
 
-      // Check frustum planes and occluding objects
-      bool isInView = GeometryUtility.TestPlanesAABB(frustumPlanes, bounds) &&
-          !Physics.Linecast(camPos, bounds.center, occlusionMask, QueryTriggerInteraction.Ignore);
+      // Check frustum planes, occluding objects, and distance
+      bool isInView = GeometryUtility.TestPlanesAABB(frustumPlanes, bounds)
+        && !Physics.Linecast(camPos, bounds.center, occlusionMask, QueryTriggerInteraction.Ignore)
+        && (camPos - bounds.center).magnitude <= entry.Target.MaxViewDistance;
 
       // Either moved into or out of view
       if (isInView != entry.WasInView)

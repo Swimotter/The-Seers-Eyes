@@ -294,6 +294,7 @@ MonoBehaviour:
   - {fileID: 1109691875}
   - {fileID: 735729474}
   - {fileID: 330535018}
+  health: 0
 --- !u!1 &25908995
 GameObject:
   m_ObjectHideFlags: 0
@@ -1695,7 +1696,7 @@ MonoBehaviour:
   targetCamera: {fileID: 1504212267}
   occlusionMask:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 5121
 --- !u!4 &808254455
 Transform:
   m_ObjectHideFlags: 0
@@ -2883,6 +2884,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SeerEye
   requiredStareTime: 4
+  maxStareDist: 10
+  player: {fileID: 22349995}
   onEnterEyeView:
     m_PersistentCalls:
       m_Calls:

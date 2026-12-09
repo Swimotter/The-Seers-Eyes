@@ -4,6 +4,9 @@ using UnityEngine;
 [RequireComponent(typeof(Renderer), typeof(Rigidbody))]
 public class WatcherStatue : MonoBehaviour, IViewTrackable
 {
+  [SerializeField]
+  private float maxViewDistance = 20;
+
   [Header("Movement Settings")]
   [SerializeField]
   private float moveSpeed;
@@ -16,6 +19,7 @@ public class WatcherStatue : MonoBehaviour, IViewTrackable
   private bool inView = true;
 
   public Bounds ViewBounds => _renderer.bounds;
+  public float MaxViewDistance => maxViewDistance;
 
   private void Awake()
   {
