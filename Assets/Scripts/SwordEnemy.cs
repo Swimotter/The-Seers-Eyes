@@ -73,9 +73,9 @@ public class SwordEnemy : MonoBehaviour, IAttackable, ITargetable
   private float repathTimer;
   private Color baseColor;
 
-  public void Attack(int amount)
+  public void Attack(int damage)
   {
-    health -= amount;
+    health -= damage;
     if (health <= 0)
     {
       Destroy(gameObject);

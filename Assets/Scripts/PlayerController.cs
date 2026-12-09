@@ -1,15 +1,20 @@
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.InputSystem.XR;
+using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 
 
 [RequireComponent(typeof(XROrigin), typeof(CharacterController))]
-public class PlayerController : MonoBehaviour
+public class PlayerController : MonoBehaviour, IAttackable
 {
   [Header("Controllers")]
   [SerializeField]
   private GameObject[] controllers;
+
+  [Header("Stats")]
+  [SerializeField]
+  private int health;
 
   private XROrigin xrOrigin;
   private CharacterController characterController;
@@ -137,6 +142,17 @@ public class PlayerController : MonoBehaviour
       {
         controller.SetActive(isEnabled);
       }
+    }
+  }
+
+  public void Attack(int damage)
+  {
+    health -= damage;
+    if (health <= 0)
+    {
+      // TODO: Add a death scene & option to load last save
+      SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+      return;
     }
   }
 }
