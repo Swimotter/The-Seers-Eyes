@@ -23,6 +23,8 @@ public class PlayerController : MonoBehaviour
 
   public bool IsInRemoteView { get; private set; }
 
+  public Vector3 BodyPosition => IsInRemoteView ? storedCameraPosition : xrOrigin.Camera.transform.position;
+
   private void Awake()
   {
     xrOrigin = GetComponent<XROrigin>();
