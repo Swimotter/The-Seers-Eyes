@@ -108,6 +108,8 @@ public class SwordEnemy : MonoBehaviour, IAttackable, ITargetable
 
     // The agent does not move the transform, so the body is placed directly
     agent.Warp(startPosition);
+    agent.ResetPath();
+    repathTimer = 0f;
     transform.position = startPosition;
     rb.position = startPosition;
     transform.rotation = startRotation;
