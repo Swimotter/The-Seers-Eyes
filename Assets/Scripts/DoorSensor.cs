@@ -33,6 +33,7 @@ public class DoorSensor : MonoBehaviour
       door.Close();
     }
 
+    SwordEnemy.ResetAll();
     onPlayerPassed?.Invoke();
   }
 }
