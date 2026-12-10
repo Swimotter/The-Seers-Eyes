@@ -4412,7 +4412,7 @@ MonoBehaviour:
   targetCamera: {fileID: 1504212267}
   occlusionMask:
     serializedVersion: 2
-    m_Bits: 5121
+    m_Bits: 4097
 --- !u!4 &808254455
 Transform:
   m_ObjectHideFlags: 0
@@ -6790,6 +6790,7 @@ MonoBehaviour:
   moveSpeed: 2
   turnSpeed: 360
   attackRange: 1.8
+  aggroRange: 12
   repathInterval: 0.2
   navSampleRadius: 2
   target: {fileID: 22349988}
