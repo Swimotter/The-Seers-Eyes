@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
+using Unity.AI.Navigation;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
@@ -18,6 +20,7 @@ public static class DungeonBuilder
   }
 
   private const string ScenePath = "Assets/Scenes/Game.unity";
+  private const string NavMeshDataPath = "Assets/Scenes/Game/NavMesh-NavMeshSurface.asset";
   private const string RootName = "Dungeon";
   private const string PrefabFolder = "Assets/Prefabs";
   private const string RoomMaterialPath = "Assets/VRTemplateAssets/Materials/Environment/Concrete Grey.mat";
@@ -38,6 +41,7 @@ public static class DungeonBuilder
   private static Material roomMaterial;
   private static Material plateMaterial;
   private static GameObject playerObject;
+  private static readonly List<GameObject> spawned = new();
 
   [MenuItem("Seer/Build Dungeon")]
   public static void Build()
@@ -58,6 +62,7 @@ public static class DungeonBuilder
     playerObject = player != null ? player.gameObject : null;
 
     doors.Clear();
+    spawned.Clear();
 
     GameObject oldRoot = FindSceneObject(RootName);
     if (oldRoot != null)
@@ -96,6 +101,9 @@ public static class DungeonBuilder
     SpawnEnemy(hub, new Vector3(-4f, 0f, 4f));
     SpawnEnemy(hub, new Vector3(4f, 0f, 4f));
 
+    BakeNavMesh();
+    ActivateSpawned();
+
     EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
   }
 
@@ -103,8 +111,89 @@ public static class DungeonBuilder
   {
     EditorSceneManager.OpenScene(ScenePath);
     Build();
+    ReportNavMesh();
     EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+    AssetDatabase.SaveAssets();
     Debug.Log("Dungeon built");
+  }
+
+  // Bakes the scene NavMeshSurface over the finished geometry; closed door slabs are left out so doorways stay walkable
+  private static void BakeNavMesh()
+  {
+    NavMeshSurface surface = Object.FindFirstObjectByType<NavMeshSurface>();
+    if (surface == null)
+    {
+      Debug.LogWarning("[Dungeon] No NavMeshSurface in the scene; NavMesh not baked.");
+      return;
+    }
+
+    List<Collider> doorColliders = new();
+    foreach (Door door in doors.Values)
+    {
+      Collider doorCollider = door.GetComponent<Collider>();
+      doorCollider.enabled = false;
+      doorColliders.Add(doorCollider);
+    }
+
+    string dataPath = surface.navMeshData != null ? AssetDatabase.GetAssetPath(surface.navMeshData) : string.Empty;
+    if (string.IsNullOrEmpty(dataPath))
+    {
+      dataPath = NavMeshDataPath;
+    }
+
+    // Bake into fresh data every time and store it over the old asset, so the scene keeps pointing at the same file
+    surface.navMeshData = null;
+    surface.BuildNavMesh();
+    EditorUtility.SetDirty(surface);
+    if (surface.navMeshData != null)
+    {
+      AssetDatabase.CreateAsset(surface.navMeshData, dataPath);
+    }
+
+    foreach (Collider doorCollider in doorColliders)
+    {
+      doorCollider.enabled = true;
+    }
+  }
+
+  // Spawned objects stay inactive until the bake is done so they do not cut holes in it; agents are then warped onto it
+  private static void ActivateSpawned()
+  {
+    foreach (GameObject instance in spawned)
+    {
+      instance.SetActive(true);
+      NavMeshAgent agent = instance.GetComponent<NavMeshAgent>();
+      if (agent == null || agent.Warp(instance.transform.position))
+      {
+        continue;
+      }
+
+      // Agents are not simulated in edit mode, so Warp can refuse; snap the pivot onto the baked mesh instead
+      Vector3 feet = instance.transform.position - Vector3.up * agent.baseOffset;
+      if (NavMesh.SamplePosition(feet, out NavMeshHit hit, 0.5f, NavMesh.AllAreas))
+      {
+        instance.transform.position = hit.position + Vector3.up * agent.baseOffset;
+      }
+      else
+      {
+        Debug.LogWarning($"[Dungeon] Warp failed for {instance.name} at {instance.transform.position}.");
+      }
+    }
+  }
+
+  private static void ReportNavMesh()
+  {
+    NavMeshTriangulation triangulation = NavMesh.CalculateTriangulation();
+    Debug.Log($"[Dungeon] NavMesh vertices {triangulation.vertices.Length}, triangles {triangulation.indices.Length / 3}");
+
+    foreach (SwordEnemy enemy in Object.FindObjectsByType<SwordEnemy>(FindObjectsSortMode.None))
+    {
+      // The agent pivot sits baseOffset above the feet, so sample at the feet
+      NavMeshAgent agent = enemy.GetComponent<NavMeshAgent>();
+      Vector3 position = enemy.transform.position - Vector3.up * agent.baseOffset;
+      bool onMesh = NavMesh.SamplePosition(position, out NavMeshHit hit, 0.5f, NavMesh.AllAreas);
+      Debug.Log($"[Dungeon] Enemy {enemy.name} at {position} on NavMesh: {onMesh}" + (onMesh ? $" (hit {hit.position})" : string.Empty));
+    }
   }
 
   // Floor (top at y 0) and four walls, with a doorway cut in the middle of each wall in gaps
@@ -219,8 +308,8 @@ public static class DungeonBuilder
 
     SwordEnemy[] enemies =
     {
-      SpawnEnemy(room, new Vector3(21f, 0f, -3f)),
-      SpawnEnemy(room, new Vector3(21f, 0f, 3f)),
+      SpawnEnemy(room, new Vector3(19f, 0f, -1.5f)),
+      SpawnEnemy(room, new Vector3(19f, 0f, 1.5f)),
       SpawnEnemy(room, new Vector3(22f, 2.5f, -4.5f)),
       SpawnEnemy(room, new Vector3(22f, 2.5f, 4.5f))
     };
@@ -304,8 +393,11 @@ public static class DungeonBuilder
     }
 
     GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
-    instance.transform.position = position;
-    instance.SetActive(true);
+    // Positions are floor points; an agent's pivot sits baseOffset above its feet
+    NavMeshAgent spawnAgent = instance.GetComponent<NavMeshAgent>();
+    instance.transform.position = spawnAgent != null ? position + Vector3.up * spawnAgent.baseOffset : position;
+    instance.SetActive(false);
+    spawned.Add(instance);
 
     if (playerObject != null)
     {
