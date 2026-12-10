@@ -31,6 +31,8 @@ public class SwordEnemy : MonoBehaviour, IAttackable, ITargetable
   [SerializeField]
   private float attackRange = 1.8f;
   [SerializeField]
+  private float aggroRange = 12f;
+  [SerializeField]
   private float repathInterval = 0.2f;
   [SerializeField]
   private float navSampleRadius = 2f;
@@ -248,6 +250,13 @@ public class SwordEnemy : MonoBehaviour, IAttackable, ITargetable
 
   private void UpdateChase(Vector3 toTarget)
   {
+    // Idle until the player is close
+    if (toTarget.magnitude > aggroRange)
+    {
+      Halt();
+      return;
+    }
+
     repathTimer -= Time.fixedDeltaTime;
     if (repathTimer <= 0f)
     {
