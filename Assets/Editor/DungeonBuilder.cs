@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -20,6 +21,7 @@ public static class DungeonBuilder
   private const string RootName = "Dungeon";
   private const string PrefabFolder = "Assets/Prefabs";
   private const string RoomMaterialPath = "Assets/VRTemplateAssets/Materials/Environment/Concrete Grey.mat";
+  private const string PlateMaterialPath = "Assets/VRTemplateAssets/Materials/Locomotion/Blue Standard.mat";
 
   private const float WallThickness = 0.3f;
   private const float WallHeight = 4f;
@@ -34,6 +36,8 @@ public static class DungeonBuilder
   private static readonly Dictionary<string, Door> doors = new();
 
   private static Material roomMaterial;
+  private static Material plateMaterial;
+  private static GameObject playerObject;
 
   [MenuItem("Seer/Build Dungeon")]
   public static void Build()
@@ -43,6 +47,15 @@ public static class DungeonBuilder
     {
       Debug.LogWarning($"[Dungeon] Material not found at {RoomMaterialPath}; using the default material.");
     }
+
+    plateMaterial = AssetDatabase.LoadAssetAtPath<Material>(PlateMaterialPath);
+    if (plateMaterial == null)
+    {
+      Debug.LogWarning($"[Dungeon] Material not found at {PlateMaterialPath}; using the default material.");
+    }
+
+    PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+    playerObject = player != null ? player.gameObject : null;
 
     doors.Clear();
 
@@ -64,17 +77,24 @@ public static class DungeonBuilder
     doors["hubSouth"] = Doorway(hub, "Door South", new Vector3(0f, 0f, -HubHalf), false, false);
 
     // Spoke rooms, each with a corridor back to the hub
-    Room("Puzzle 1", new Vector3(-17f, 0f, 0f), new Vector3(10f, 0f, 10f), root.transform, new[] { Side.East });
+    Transform puzzle1 = Room("Puzzle 1", new Vector3(-17f, 0f, 0f), new Vector3(10f, 0f, 10f), root.transform, new[] { Side.East });
     Corridor("Corridor West", root.transform, new Vector3(-9.5f, 0f, 0f), true);
-    Room("Fight 2", new Vector3(18f, 0f, 0f), new Vector3(12f, 0f, 12f), root.transform, new[] { Side.West });
+    Transform fight2 = Room("Fight 2", new Vector3(18f, 0f, 0f), new Vector3(12f, 0f, 12f), root.transform, new[] { Side.West });
     Corridor("Corridor East", root.transform, new Vector3(9.5f, 0f, 0f), true);
-    Room("Puzzle 2", new Vector3(0f, 0f, 17f), new Vector3(10f, 0f, 10f), root.transform, new[] { Side.South });
+    Transform puzzle2 = Room("Puzzle 2", new Vector3(0f, 0f, 17f), new Vector3(10f, 0f, 10f), root.transform, new[] { Side.South });
     Corridor("Corridor North", root.transform, new Vector3(0f, 0f, 9.5f), false);
 
     PlacePlayer();
     DeactivateSceneObject("Floor");
     CreatePrefab("SwordEnemy", "SwordEnemy");
     CreatePrefab("Watcher Statue", "WatcherStatue");
+
+    BuildPuzzle1(puzzle1);
+    BuildHubSwitch(hub);
+    BuildFight2(fight2);
+    BuildPuzzle2(puzzle2);
+    SpawnEnemy(hub, new Vector3(-4f, 0f, 4f));
+    SpawnEnemy(hub, new Vector3(4f, 0f, 4f));
 
     EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
   }
@@ -150,6 +170,157 @@ public static class DungeonBuilder
     serialized.FindProperty("startOpen").boolValue = startOpen;
     serialized.ApplyModifiedPropertiesWithoutUndo();
     return door;
+  }
+
+  // Plate and watcher; solving reveals the boomerang on a pedestal
+  private static void BuildPuzzle1(Transform room)
+  {
+    PressurePlate plate = Plate(room, "Plate", new Vector3(-17f, 0f, 0f));
+    SpawnWatcher(room, new Vector3(-21f, 0.5f, 3f));
+    PlateLock plateLock = PlateLockFor(room, "Plate Lock", plate);
+
+    Slab(room, "Pedestal", new Vector3(-21f, 0.5f, -3f), Vector3.one, roomMaterial);
+    GameObject boomerang = FindSceneObject("Boomerang");
+    if (boomerang == null)
+    {
+      Debug.LogWarning("[Dungeon] No object named Boomerang in the scene; reveal not wired.");
+      return;
+    }
+
+    boomerang.SetActive(false);
+    boomerang.transform.position = new Vector3(-21f, 1.2f, -3f);
+    UnityEventTools.AddBoolPersistentListener(plateLock.onSolved, boomerang.SetActive, true);
+  }
+
+  // Boomerang switch on the inside of the hub east wall that opens the east door
+  private static void BuildHubSwitch(Transform hub)
+  {
+    GameObject switchObject = Slab(hub, "Boomerang Switch", new Vector3(6.7f, 3.6f, -3f), Vector3.one * 0.4f, plateMaterial);
+    BoomerangSwitch boomerangSwitch = switchObject.AddComponent<BoomerangSwitch>();
+    boomerangSwitch.onHit = new UnityEngine.Events.UnityEvent();
+    UnityEventTools.AddVoidPersistentListener(boomerangSwitch.onHit, doors["hubEast"].Open);
+  }
+
+  // Encounter trigger just inside the door; seals the door while enemies live
+  private static void BuildFight2(Transform room)
+  {
+    GameObject triggerObject = new("Encounter");
+    triggerObject.transform.SetParent(room, false);
+    triggerObject.transform.position = new Vector3(15f, 1.5f, 0f);
+    BoxCollider trigger = triggerObject.AddComponent<BoxCollider>();
+    trigger.isTrigger = true;
+    trigger.size = new Vector3(2f, 3f, 2f);
+    RoomEncounter encounter = triggerObject.AddComponent<RoomEncounter>();
+    encounter.onStarted = new UnityEngine.Events.UnityEvent();
+    encounter.onCleared = new UnityEngine.Events.UnityEvent();
+
+    Slab(room, "Platform A", new Vector3(22f, 1.25f, -4.5f), new Vector3(3f, 2.5f, 3f), roomMaterial);
+    Slab(room, "Platform B", new Vector3(22f, 1.25f, 4.5f), new Vector3(3f, 2.5f, 3f), roomMaterial);
+
+    SwordEnemy[] enemies =
+    {
+      SpawnEnemy(room, new Vector3(21f, 0f, -3f)),
+      SpawnEnemy(room, new Vector3(21f, 0f, 3f)),
+      SpawnEnemy(room, new Vector3(22f, 2.5f, -4.5f)),
+      SpawnEnemy(room, new Vector3(22f, 2.5f, 4.5f))
+    };
+
+    SerializedObject serialized = new(encounter);
+    SerializedProperty list = serialized.FindProperty("enemies");
+    list.arraySize = enemies.Length;
+    for (int i = 0; i < enemies.Length; i++)
+    {
+      list.GetArrayElementAtIndex(i).objectReferenceValue = enemies[i];
+    }
+
+    serialized.ApplyModifiedPropertiesWithoutUndo();
+
+    UnityEventTools.AddVoidPersistentListener(encounter.onStarted, doors["hubEast"].Close);
+    UnityEventTools.AddVoidPersistentListener(encounter.onCleared, doors["hubEast"].Open);
+    UnityEventTools.AddVoidPersistentListener(encounter.onCleared, doors["hubNorth"].Open);
+  }
+
+  // Two plates and watchers; solving opens the south exit
+  private static void BuildPuzzle2(Transform room)
+  {
+    PressurePlate plateA = Plate(room, "Plate A", new Vector3(-2f, 0f, 17f));
+    PressurePlate plateB = Plate(room, "Plate B", new Vector3(2f, 0f, 17f));
+    SpawnWatcher(room, new Vector3(-2f, 0.5f, 21f));
+    SpawnWatcher(room, new Vector3(2f, 0.5f, 21f));
+    PlateLock plateLock = PlateLockFor(room, "Plate Lock", plateA, plateB);
+    UnityEventTools.AddVoidPersistentListener(plateLock.onSolved, doors["hubSouth"].Open);
+  }
+
+  // Flat plate whose trigger reaches 1 m above it
+  private static PressurePlate Plate(Transform parent, string name, Vector3 position)
+  {
+    GameObject slab = Slab(parent, name, position + new Vector3(0f, 0.05f, 0f), new Vector3(1.5f, 0.1f, 1.5f), plateMaterial);
+    BoxCollider box = slab.GetComponent<BoxCollider>();
+    box.isTrigger = true;
+    // Local size is divided by the 0.1 height scale, so 10 is 1 m tall
+    box.size = new Vector3(1f, 10f, 1f);
+    box.center = new Vector3(0f, 4.5f, 0f);
+    return slab.AddComponent<PressurePlate>();
+  }
+
+  private static PlateLock PlateLockFor(Transform parent, string name, params PressurePlate[] plates)
+  {
+    GameObject lockObject = new(name);
+    lockObject.transform.SetParent(parent, false);
+    PlateLock plateLock = lockObject.AddComponent<PlateLock>();
+    plateLock.onSolved = new UnityEngine.Events.UnityEvent();
+
+    SerializedObject serialized = new(plateLock);
+    SerializedProperty list = serialized.FindProperty("plates");
+    list.arraySize = plates.Length;
+    for (int i = 0; i < plates.Length; i++)
+    {
+      list.GetArrayElementAtIndex(i).objectReferenceValue = plates[i];
+    }
+
+    serialized.ApplyModifiedPropertiesWithoutUndo();
+    return plateLock;
+  }
+
+  private static SwordEnemy SpawnEnemy(Transform parent, Vector3 position)
+  {
+    GameObject instance = SpawnPrefab("SwordEnemy", parent, position);
+    return instance != null ? instance.GetComponent<SwordEnemy>() : null;
+  }
+
+  private static void SpawnWatcher(Transform parent, Vector3 position)
+  {
+    SpawnPrefab("WatcherStatue", parent, position);
+  }
+
+  // Instances a prefab at a position and points its target at the player
+  private static GameObject SpawnPrefab(string prefabName, Transform parent, Vector3 position)
+  {
+    GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabFolder}/{prefabName}.prefab");
+    if (prefab == null)
+    {
+      Debug.LogWarning($"[Dungeon] Prefab {prefabName} not found; not spawned.");
+      return null;
+    }
+
+    GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+    instance.transform.position = position;
+    instance.SetActive(true);
+
+    if (playerObject != null)
+    {
+      Component script = instance.GetComponent<SwordEnemy>();
+      if (script == null)
+      {
+        script = instance.GetComponent<WatcherStatue>();
+      }
+
+      SerializedObject serialized = new(script);
+      serialized.FindProperty("target").objectReferenceValue = playerObject;
+      serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    return instance;
   }
 
   private static GameObject Slab(Transform parent, string name, Vector3 centre, Vector3 size, Material material)
