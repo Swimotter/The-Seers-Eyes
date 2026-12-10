@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Events;
@@ -77,6 +78,45 @@ public class SwordEnemy : MonoBehaviour, IAttackable, ITargetable
   private float repathTimer;
   private bool dead;
   private Color baseColor;
+  private Vector3 startPosition;
+  private Quaternion startRotation;
+  private int startHealth;
+
+  private static readonly HashSet<SwordEnemy> registry = new();
+
+  public static void ResetAll()
+  {
+    foreach (SwordEnemy enemy in new List<SwordEnemy>(registry))
+    {
+      enemy.ResetToStart();
+    }
+  }
+
+  public void ResetToStart()
+  {
+    if (dead)
+    {
+      return;
+    }
+
+    health = startHealth;
+    StopAllCoroutines();
+    if (bodyRenderer != null)
+    {
+      bodyRenderer.material.color = baseColor;
+    }
+
+    // The agent does not move the transform, so the body is placed directly
+    agent.Warp(startPosition);
+    transform.position = startPosition;
+    rb.position = startPosition;
+    transform.rotation = startRotation;
+    rb.rotation = startRotation;
+    rb.linearVelocity = Vector3.zero;
+    sword.SetActive(false);
+    SetSwordPitch(raisedAngle);
+    EnterState(State.Chase);
+  }
 
   public void Attack(int damage)
   {
@@ -107,6 +147,10 @@ public class SwordEnemy : MonoBehaviour, IAttackable, ITargetable
 
   private void Awake()
   {
+    startPosition = transform.position;
+    startRotation = transform.rotation;
+    startHealth = health;
+
     rb = GetComponent<Rigidbody>();
     rb.constraints = RigidbodyConstraints.FreezeRotation;
 
@@ -136,11 +180,13 @@ public class SwordEnemy : MonoBehaviour, IAttackable, ITargetable
 
   private void OnEnable()
   {
+    registry.Add(this);
     InterfaceTargetableManager.Instance.Register(this);
   }
 
   private void OnDisable()
   {
+    registry.Remove(this);
     InterfaceTargetableManager.Instance.Unregister(this);
   }
 
