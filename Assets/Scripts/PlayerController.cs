@@ -1,7 +1,7 @@
+using System.Collections;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.InputSystem.XR;
-using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 
 
@@ -15,6 +15,11 @@ public class PlayerController : MonoBehaviour, IAttackable
   [Header("Stats")]
   [SerializeField]
   private int health;
+
+  private int startHealth;
+  private Vector3 startPosition;
+  private Quaternion startRotation;
+  private bool respawning;
 
   private XROrigin xrOrigin;
   private CharacterController characterController;
@@ -33,6 +38,9 @@ public class PlayerController : MonoBehaviour, IAttackable
   private void Awake()
   {
     xrOrigin = GetComponent<XROrigin>();
+    startHealth = health;
+    startPosition = xrOrigin.transform.position;
+    startRotation = xrOrigin.transform.rotation;
     characterController = GetComponent<CharacterController>();
     headPoseDriver = xrOrigin.Camera.GetComponent<TrackedPoseDriver>();
 
@@ -147,12 +155,44 @@ public class PlayerController : MonoBehaviour, IAttackable
 
   public void Attack(int damage)
   {
+    if (respawning)
+    {
+      return;
+    }
+
     health -= damage;
     if (health <= 0)
     {
-      // TODO: Add a death scene & option to load last save
-      SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-      return;
+      StartCoroutine(Respawn());
     }
+  }
+
+  private IEnumerator Respawn()
+  {
+    respawning = true;
+    ScreenFade fade = ScreenFade.GetOrCreate(xrOrigin.Camera);
+    yield return fade.FadeOut(0.3f);
+
+    ExitRemoteView();
+    health = startHealth;
+
+    if (SpawnPoint.Current != null)
+    {
+      TeleportPlayer(SpawnPoint.Current.Position, SpawnPoint.Current.Rotation);
+    }
+    else
+    {
+      TeleportPlayer(startPosition, startRotation);
+    }
+    Physics.SyncTransforms();
+
+    SwordEnemy.ResetAll();
+    foreach (RoomEncounter encounter in FindObjectsByType<RoomEncounter>(FindObjectsSortMode.None))
+    {
+      encounter.ResetIfActive();
+    }
+
+    yield return fade.FadeIn(0.3f);
+    respawning = false;
   }
 }
