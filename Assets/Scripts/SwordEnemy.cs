@@ -75,13 +75,20 @@ public class SwordEnemy : MonoBehaviour, IAttackable, ITargetable
   private State state = State.Chase;
   private float stateTimer;
   private float repathTimer;
+  private bool dead;
   private Color baseColor;
 
   public void Attack(int damage)
   {
+    if (dead)
+    {
+      return;
+    }
+
     health -= damage;
     if (health <= 0)
     {
+      dead = true;
       onDeath?.Invoke();
       Destroy(gameObject);
       return;

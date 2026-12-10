@@ -58,6 +58,13 @@ public class RoomEncounter : MonoBehaviour
       return;
     }
 
+    // Cleared from outside: nothing to seal or clear
+    if (cleared)
+    {
+      started = true;
+      return;
+    }
+
     started = true;
     // Sealing hook
     onStarted?.Invoke();
