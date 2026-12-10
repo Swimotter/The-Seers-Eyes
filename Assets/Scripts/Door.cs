@@ -12,6 +12,8 @@ public class Door : MonoBehaviour
   private float slideTime = 1.5f;
   [SerializeField]
   private bool startOpen;
+  [SerializeField]
+  private bool startLocked;
 
   [Header("Events")]
   public UnityEvent onOpened;
@@ -20,12 +22,31 @@ public class Door : MonoBehaviour
   private Vector3 closedPosition;
   private Vector3 openPosition;
   private bool isOpen;
+  private bool locked;
   private bool arrivalReported = true;
 
   public bool IsOpen => isOpen;
+  public bool IsLocked => locked;
+
+  public void Lock()
+  {
+    locked = true;
+    Close();
+  }
+
+  public void OpenForPlayer()
+  {
+    if (locked)
+    {
+      return;
+    }
+
+    Open();
+  }
 
   public void Open()
   {
+    locked = false;
     if (isOpen)
     {
       return;
@@ -51,6 +72,7 @@ public class Door : MonoBehaviour
     closedPosition = transform.localPosition;
     openPosition = closedPosition + openOffset;
     isOpen = startOpen;
+    locked = startLocked;
     transform.localPosition = isOpen ? openPosition : closedPosition;
   }
 
