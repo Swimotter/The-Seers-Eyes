@@ -11,6 +11,7 @@ public class RoomEncounter : MonoBehaviour
   [Header("Events")]
   public UnityEvent onStarted;
   public UnityEvent onCleared;
+  public UnityEvent onAborted;
 
   private int remaining;
   private bool started;
@@ -87,5 +88,16 @@ public class RoomEncounter : MonoBehaviour
 
     cleared = true;
     onCleared?.Invoke();
+  }
+
+  public void ResetIfActive()
+  {
+    if (!started || cleared)
+    {
+      return;
+    }
+
+    started = false;
+    onAborted?.Invoke();
   }
 }
