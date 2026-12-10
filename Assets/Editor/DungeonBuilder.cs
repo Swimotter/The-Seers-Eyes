@@ -5,6 +5,7 @@ using UnityEditor.SceneManagement;
 using Unity.AI.Navigation;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
@@ -42,10 +43,17 @@ public static class DungeonBuilder
   private static Material plateMaterial;
   private static GameObject playerObject;
   private static readonly List<GameObject> spawned = new();
+  private static readonly List<GameObject> sleepers = new();
 
   [MenuItem("Seer/Build Dungeon")]
   public static void Build()
   {
+    if (SceneManager.GetActiveScene().path != ScenePath)
+    {
+      Debug.LogWarning($"[Dungeon] The active scene is not {ScenePath}; nothing built.");
+      return;
+    }
+
     roomMaterial = AssetDatabase.LoadAssetAtPath<Material>(RoomMaterialPath);
     if (roomMaterial == null)
     {
@@ -63,6 +71,7 @@ public static class DungeonBuilder
 
     doors.Clear();
     spawned.Clear();
+    sleepers.Clear();
 
     GameObject oldRoot = FindSceneObject(RootName);
     if (oldRoot != null)
@@ -88,6 +97,7 @@ public static class DungeonBuilder
     Corridor("Corridor East", root.transform, new Vector3(9.5f, 0f, 0f), true);
     Transform puzzle2 = Room("Puzzle 2", new Vector3(0f, 0f, 17f), new Vector3(10f, 0f, 10f), root.transform, new[] { Side.South });
     Corridor("Corridor North", root.transform, new Vector3(0f, 0f, 9.5f), false);
+    ExitCorridor(root.transform);
 
     PlacePlayer();
     DeactivateSceneObject("Floor");
@@ -128,12 +138,28 @@ public static class DungeonBuilder
     }
 
     List<Collider> doorColliders = new();
-    foreach (Door door in doors.Values)
+    try
     {
-      Collider doorCollider = door.GetComponent<Collider>();
-      doorCollider.enabled = false;
-      doorColliders.Add(doorCollider);
+      foreach (Door door in doors.Values)
+      {
+        Collider doorCollider = door.GetComponent<Collider>();
+        doorCollider.enabled = false;
+        doorColliders.Add(doorCollider);
+      }
+
+      BakeSurface(surface);
     }
+    finally
+    {
+      foreach (Collider doorCollider in doorColliders)
+      {
+        doorCollider.enabled = true;
+      }
+    }
+  }
+
+  private static void BakeSurface(NavMeshSurface surface)
+  {
 
     string dataPath = surface.navMeshData != null ? AssetDatabase.GetAssetPath(surface.navMeshData) : string.Empty;
     if (string.IsNullOrEmpty(dataPath))
@@ -148,11 +174,6 @@ public static class DungeonBuilder
     if (surface.navMeshData != null)
     {
       AssetDatabase.CreateAsset(surface.navMeshData, dataPath);
-    }
-
-    foreach (Collider doorCollider in doorColliders)
-    {
-      doorCollider.enabled = true;
     }
   }
 
@@ -179,6 +200,12 @@ public static class DungeonBuilder
         Debug.LogWarning($"[Dungeon] Warp failed for {instance.name} at {instance.transform.position}.");
       }
     }
+
+    // Fight enemies sleep until the encounter starts
+    foreach (GameObject sleeper in sleepers)
+    {
+      sleeper.SetActive(false);
+    }
   }
 
   private static void ReportNavMesh()
@@ -186,8 +213,14 @@ public static class DungeonBuilder
     NavMeshTriangulation triangulation = NavMesh.CalculateTriangulation();
     Debug.Log($"[Dungeon] NavMesh vertices {triangulation.vertices.Length}, triangles {triangulation.indices.Length / 3}");
 
-    foreach (SwordEnemy enemy in Object.FindObjectsByType<SwordEnemy>(FindObjectsSortMode.None))
+    GameObject root = FindSceneObject(RootName);
+    foreach (SwordEnemy enemy in Object.FindObjectsByType<SwordEnemy>(FindObjectsInactive.Include, FindObjectsSortMode.None))
     {
+      if (root == null || !enemy.transform.IsChildOf(root.transform))
+      {
+        continue;
+      }
+
       // The agent pivot sits baseOffset above the feet, so sample at the feet
       NavMeshAgent agent = enemy.GetComponent<NavMeshAgent>();
       Vector3 position = enemy.transform.position - Vector3.up * agent.baseOffset;
@@ -247,6 +280,16 @@ public static class DungeonBuilder
     Slab(corridor.transform, "Wall B", centre - across * wallOffset + new Vector3(0f, WallHeight / 2f, 0f), WallSize(CorridorLength, alongX, WallHeight), roomMaterial);
   }
 
+  // Dead-end corridor south of the hub with an exit marker on its end wall
+  private static void ExitCorridor(Transform parent)
+  {
+    Corridor("Corridor South", parent, new Vector3(0f, 0f, -9.5f), false);
+    Transform corridor = parent.Find("Corridor South");
+    float endZ = -HubHalf - CorridorLength;
+    Slab(corridor, "End Wall", new Vector3(0f, WallHeight / 2f, endZ - WallThickness / 2f), new Vector3(DoorWidth + WallThickness * 2f, WallHeight, WallThickness), roomMaterial);
+    Slab(corridor, "Exit Marker", new Vector3(0f, 1.5f, endZ + 0.05f), new Vector3(1f, 1f, 0.1f), plateMaterial);
+  }
+
   // Door slab filling the doorway of a wall at position (floor level), reusable for later rooms
   private static Door Doorway(Transform parent, string name, Vector3 position, bool wallAlongZ, bool startOpen)
   {
@@ -286,7 +329,7 @@ public static class DungeonBuilder
   {
     GameObject switchObject = Slab(hub, "Boomerang Switch", new Vector3(6.7f, 3.6f, -3f), Vector3.one * 0.4f, plateMaterial);
     BoomerangSwitch boomerangSwitch = switchObject.AddComponent<BoomerangSwitch>();
-    boomerangSwitch.onHit = new UnityEngine.Events.UnityEvent();
+    boomerangSwitch.onHit = new UnityEvent();
     UnityEventTools.AddVoidPersistentListener(boomerangSwitch.onHit, doors["hubEast"].Open);
   }
 
@@ -300,8 +343,8 @@ public static class DungeonBuilder
     trigger.isTrigger = true;
     trigger.size = new Vector3(2f, 3f, 2f);
     RoomEncounter encounter = triggerObject.AddComponent<RoomEncounter>();
-    encounter.onStarted = new UnityEngine.Events.UnityEvent();
-    encounter.onCleared = new UnityEngine.Events.UnityEvent();
+    encounter.onStarted = new UnityEvent();
+    encounter.onCleared = new UnityEvent();
 
     Slab(room, "Platform A", new Vector3(22f, 1.25f, -4.5f), new Vector3(3f, 2.5f, 3f), roomMaterial);
     Slab(room, "Platform B", new Vector3(22f, 1.25f, 4.5f), new Vector3(3f, 2.5f, 3f), roomMaterial);
@@ -325,6 +368,11 @@ public static class DungeonBuilder
     serialized.ApplyModifiedPropertiesWithoutUndo();
 
     UnityEventTools.AddVoidPersistentListener(encounter.onStarted, doors["hubEast"].Close);
+    foreach (SwordEnemy enemy in enemies)
+    {
+      UnityEventTools.AddBoolPersistentListener(encounter.onStarted, enemy.gameObject.SetActive, true);
+      sleepers.Add(enemy.gameObject);
+    }
     UnityEventTools.AddVoidPersistentListener(encounter.onCleared, doors["hubEast"].Open);
     UnityEventTools.AddVoidPersistentListener(encounter.onCleared, doors["hubNorth"].Open);
   }
@@ -357,7 +405,7 @@ public static class DungeonBuilder
     GameObject lockObject = new(name);
     lockObject.transform.SetParent(parent, false);
     PlateLock plateLock = lockObject.AddComponent<PlateLock>();
-    plateLock.onSolved = new UnityEngine.Events.UnityEvent();
+    plateLock.onSolved = new UnityEvent();
 
     SerializedObject serialized = new(plateLock);
     SerializedProperty list = serialized.FindProperty("plates");
