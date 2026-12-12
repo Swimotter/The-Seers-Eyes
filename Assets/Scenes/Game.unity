@@ -1562,7 +1562,7 @@ MonoBehaviour:
     m_MaxInteractionDistance: Infinity
     m_DefaultEventCameraIsMainCamera: 1
     m_EventCameras: []
-    m_PanelInputRedirection: 0
+    m_PanelInputRedirection: 1
     m_AutoCreatePanelComponents: 1
 --- !u!114 &236692443
 MonoBehaviour:
