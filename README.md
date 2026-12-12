@@ -6,7 +6,7 @@ puzzles built around what you can and can't see in a headset.
 CSCI 379, Design and Development for XR, Fall 2026. Jackson Rubiano.
 
 - Repo: https://github.com/Swimotter/The-Seers-Eyes
-- Video: TO BE ADDED
+- Video: https://drive.google.com/file/d/1J2hKdIE0iMnvpyZUYvDilTEGOEmbPXra/view?usp=sharing
 
 ## What's in the game
 
