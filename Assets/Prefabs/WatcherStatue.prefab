@@ -155,7 +155,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WatcherStatue
   maxViewDistance: 20
-  moveSpeed: 0.5
+  moveSpeed: 1.25
   target: {fileID: 0}
 --- !u!208 &6954487382470152085
 NavMeshObstacle:
