@@ -1521,7 +1521,7 @@ MonoBehaviour:
   sourceAsset: {fileID: 9197481963319205126, guid: d1cfa555e208d9740ab7cf53866556ab, type: 3}
   m_SortingOrder: 0
   m_Position: 0
-  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceSizeMode: 0
   m_WorldSpaceWidth: 1920
   m_WorldSpaceHeight: 1080
   m_PivotReferenceSize: 0
@@ -1537,7 +1537,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.00015625001, y: 0.00015625001, z: 0.00015625001}
+  m_LocalScale: {x: 0.05, y: 0.05, z: 0.05}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 441087507}
@@ -1578,7 +1578,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Swimotter.Seer.Global.WristMenu
   leftController: {fileID: 0}
   palmLocalNormal: {x: 1, y: 0, z: 0}
-  localOffset: {x: 0, y: 0.15, z: 0.05}
+  localOffset: {x: 0, y: 0, z: 0.22}
   showThreshold: 0.6
   hideThreshold: 0.4
   showBelowHeadDistance: 0.4

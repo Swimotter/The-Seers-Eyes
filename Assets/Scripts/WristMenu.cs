@@ -13,7 +13,7 @@ namespace Swimotter.Seer.Global
     [SerializeField]
     private Vector3 palmLocalNormal = Vector3.right;
     [SerializeField]
-    private Vector3 localOffset = new Vector3(0f, 0.15f, 0.05f);
+    private Vector3 localOffset = new Vector3(0f, 0f, 0.22f);
 
     [Header("Visibility")]
     [SerializeField, Range(0f, 1f)]
