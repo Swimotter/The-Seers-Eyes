@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using UnityEngine;
 
@@ -11,6 +12,8 @@ namespace Swimotter.Seer.Global
     [Header("Editor Defaults")]
     [SerializeField]
     private DefaultSettingsSO defaultSettingsAsset;
+
+    public event Action SettingsChanged;
 
     public GameSettingsData GlobalSettings { get; private set; }
     public GameSettingsData ActiveProfileSettings { get; private set; }
@@ -49,6 +52,12 @@ namespace Swimotter.Seer.Global
     {
       string json = JsonUtility.ToJson(GlobalSettings, true);
       File.WriteAllText(GlobalPath, json);
+    }
+
+    public void ApplyChange()
+    {
+      SaveGlobalSettings();
+      SettingsChanged?.Invoke();
     }
 
     public void LoadProfile(string profileId)

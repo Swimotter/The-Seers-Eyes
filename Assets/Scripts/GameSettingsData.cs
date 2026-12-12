@@ -51,6 +51,51 @@ namespace Swimotter.Seer.Global
     public TurnType CurrentTurnType => currentTurnType;
     public int SnapAngleDeg => snapAngleDeg;
 
+    public void SetMasterVolume(float value)
+    {
+      masterVolume = Mathf.Clamp01(value);
+    }
+
+    public void SetMusicVolume(float value)
+    {
+      musicVolume = Mathf.Clamp01(value);
+    }
+
+    public void SetSFXVolume(float value)
+    {
+      sfxVolume = Mathf.Clamp01(value);
+    }
+
+    public void SetSeatedMode(bool value)
+    {
+      seatedMode = value;
+    }
+
+    public void SetTurnVignette(bool value)
+    {
+      turnVignette = value;
+    }
+
+    public void SetVignetteStrength(float value)
+    {
+      vignetteStrength = Mathf.Clamp01(value);
+    }
+
+    public void SetMovementType(MovementType value)
+    {
+      currentMovementType = value;
+    }
+
+    public void SetTurnType(TurnType value)
+    {
+      currentTurnType = value;
+    }
+
+    public void SetSnapAngleDeg(int value)
+    {
+      snapAngleDeg = Mathf.Clamp(value, 15, 90);
+    }
+
     public GameSettingsData Clone()
     {
       return JsonUtility.FromJson<GameSettingsData>(JsonUtility.ToJson(this));
