@@ -70,6 +70,11 @@ namespace Swimotter.Seer.Global
     private void OnDisable()
     {
       VisualElement root = document.rootVisualElement;
+      if (root == null)
+      {
+        return;
+      }
+
       root.Q<Button>("resume-button").clicked -= Hide;
       root.Q<Button>("settings-button").clicked -= ShowSettings;
       root.Q<Button>("back-button").clicked -= ShowMain;
