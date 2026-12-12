@@ -12,6 +12,9 @@ public class Boomerang : MonoBehaviour
 
   [SerializeField]
   private int damage = 2;
+  // Every hit does at least this much, so enemies with 30 health die in two throws
+  [SerializeField]
+  private int minHitDamage = 15;
 
   [Header("Throw")]
   [SerializeField]
@@ -445,7 +448,7 @@ public class Boomerang : MonoBehaviour
   void HitAttackable(IAttackable attackable)
   {
     hitThisThrow.Add(attackable);
-    attackable.Attack(Mathf.Max(1, Mathf.RoundToInt(damage * flightVelocity.magnitude / maxFlightSpeed * 2f)));
+    attackable.Attack(Mathf.Max(minHitDamage, Mathf.RoundToInt(damage * flightVelocity.magnitude / maxFlightSpeed * 2f)));
     if (state == State.Outbound)
     {
       StartReturn();
