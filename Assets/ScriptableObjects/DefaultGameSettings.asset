@@ -19,6 +19,6 @@ MonoBehaviour:
     seatedMode: 0
     turnVignette: 1
     vignetteStrength: 0.6
-    currentMovementType: 1
+    currentMovementType: 0
     currentTurnType: 0
     snapAngleDeg: 45
