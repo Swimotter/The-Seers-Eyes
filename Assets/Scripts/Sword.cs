@@ -38,6 +38,17 @@ public class Sword : MonoBehaviour
 
   private void OnTriggerEnter(Collider other)
   {
+    TryHit(other);
+  }
+
+  // A swing that speeds up while already touching an enemy still counts
+  private void OnTriggerStay(Collider other)
+  {
+    TryHit(other);
+  }
+
+  private void TryHit(Collider other)
+  {
     IAttackable attackable = other.GetComponentInParent<IAttackable>();
     if (attackable == null)
     {

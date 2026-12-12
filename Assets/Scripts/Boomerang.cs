@@ -113,6 +113,7 @@ public class Boomerang : MonoBehaviour
   readonly List<(Vector3 pos, float time)> samples = new();
   readonly HashSet<IAttackable> hitThisThrow = new();
   readonly RaycastHit[] castHits = new RaycastHit[8];
+  readonly Collider[] overlapHits = new Collider[8];
 
   void Awake()
   {
@@ -383,6 +384,8 @@ public class Boomerang : MonoBehaviour
       rb.MoveRotation(Quaternion.LookRotation(flightVelocity, loopNormal));
     }
 
+    HitOverlapping();
+
     Vector3 step = flightVelocity * dt;
     float dist = step.magnitude;
     if (dist <= 0f)
@@ -439,18 +442,41 @@ public class Boomerang : MonoBehaviour
     HandleHit(hit);
   }
 
+  void HitAttackable(IAttackable attackable)
+  {
+    hitThisThrow.Add(attackable);
+    attackable.Attack(Mathf.Max(1, Mathf.RoundToInt(damage * flightVelocity.magnitude / maxFlightSpeed * 2f)));
+    if (state == State.Outbound)
+    {
+      StartReturn();
+    }
+  }
+
+  // A cast that starts inside a collider reports no hit, so targets already touching the boomerang are checked here
+  void HitOverlapping()
+  {
+    int count = Physics.OverlapSphereNonAlloc(rb.position, hitRadius, overlapHits, hitMask, QueryTriggerInteraction.Ignore);
+    for (int i = 0; i < count; i++)
+    {
+      if (overlapHits[i].attachedRigidbody == rb)
+      {
+        continue;
+      }
+      var attackable = overlapHits[i].GetComponentInParent<IAttackable>();
+      if (attackable != null && !(attackable is PlayerController) && !hitThisThrow.Contains(attackable))
+      {
+        HitAttackable(attackable);
+      }
+    }
+  }
+
   void HandleHit(RaycastHit hit)
   {
     var attackable = hit.collider.GetComponentInParent<IAttackable>();
 
     if (attackable != null)
     {
-      hitThisThrow.Add(attackable);
-      attackable.Attack(Mathf.RoundToInt(damage * flightVelocity.magnitude / maxFlightSpeed * 2f));
-      if (state == State.Outbound)
-      {
-        StartReturn();
-      }
+      HitAttackable(attackable);
       // Keep curving through new targets
       return;
     }
